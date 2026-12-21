@@ -85,6 +85,7 @@ public static class OtpStatementPdf
 
                 balance += (row.MoneyIn ?? 0) - (row.MoneyOut ?? 0);
                 var shownBalance = row.BalanceOverride ?? balance;
+                balance = shownBalance; // later rows continue from the balance the statement shows
 
                 for (var line = 0; line < row.DescriptionLines.Length; line++)
                 {
