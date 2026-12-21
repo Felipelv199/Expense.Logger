@@ -54,7 +54,7 @@ Three-tier layered architecture across C# projects (plus `Expense.Logger.Tests`,
 
 ### Expense.Logger.Data (Infrastructure)
 - **ExpenseLoggerDbContext.cs** — EF Core context, MySQL, uses `IDbContextFactory` for pooled connections
-- **Models/** — EF Core entities: `Transactions`, `Categories`, `BankAccounts`; all extend `BaseDataModel` (audit fields `CreatedAt`, `UpdatedAt`)
+- **Models/** — EF Core entities: `Transactions`, `Categories`, `BankAccounts`, `Banks`; all extend `BaseDataModel` (audit fields `CreatedAt`, `UpdatedAt`)
 - **Implementations/** — repositories implementing interfaces; filtering via `TransactionsFilter` / `Pagination` data models
 
 ### Frontend (expense.logger.client/)
@@ -73,7 +73,7 @@ Three-tier layered architecture across C# projects (plus `Expense.Logger.Tests`,
 
 ## Import preview
 
-`POST /imports/preview` (`ImportsController` -> `ImportHandler`): PDF read by `Expense.Logger.Data/PDFReader` (PdfPig, words with positions), parsed by an `IStatementParser` (`OtpStatementParser`, layout in `Helpers/StatementLayout`), balance-checked, typed and validated per row. Nothing is persisted. Real statements go in `tests/fixtures/private/` (git-ignored, never commit).
+`POST /imports/preview` (`ImportsController` -> `ImportHandler`): takes `file`, `bankId` and `bankAccountId`; the account must belong to the bank (`bank_accounts.BankId`, nullable). The `IStatementParser` whose `BankName` matches the bank row's name (case-insensitive) is the only one tried. PDF read by `Expense.Logger.Data/PDFReader` (PdfPig, words with positions), parsed by that parser (`OtpStatementParser`, layout in `Helpers/StatementLayout`), balance-checked, typed and validated per row. Nothing is persisted. Real statements go in `tests/fixtures/private/` (git-ignored, never commit).
 
 ## Signed amounts
 
