@@ -48,6 +48,7 @@ public class TransactionsRepository(IDbContextFactory<ExpenseLoggerDbContext> co
         return await ApplyFilter(context.Transactions.AsQueryable(), filter).LongCountAsync();
     }
 
+    // Min/max amount compare the absolute value, since amounts are signed.
     private static IQueryable<Transactions> ApplyFilter(IQueryable<Transactions> query, TransactionsFilter filter)
     {
         if (filter.StartDate is not null)
@@ -57,10 +58,10 @@ public class TransactionsRepository(IDbContextFactory<ExpenseLoggerDbContext> co
             query = query.Where(t => t.Date <= filter.EndDate);
 
         if (filter.MaxAmount is not null)
-            query = query.Where(t => t.Amount <= filter.MaxAmount);
+            query = query.Where(t => Math.Abs(t.Amount) <= filter.MaxAmount);
 
         if (filter.MinAmount is not null)
-            query = query.Where(t => t.Amount >= filter.MinAmount);
+            query = query.Where(t => Math.Abs(t.Amount) >= filter.MinAmount);
 
         if (filter.Type is not null)
             query = query.Where(t => t.Type == filter.Type);

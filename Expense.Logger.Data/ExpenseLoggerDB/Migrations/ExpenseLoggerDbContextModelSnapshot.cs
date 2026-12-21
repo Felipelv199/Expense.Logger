@@ -110,7 +110,7 @@ namespace Expense.Logger.Data.ExpenseLoggerDB.Migrations
 
             modelBuilder.Entity("Expense.Logger.Data.ExpenseLoggerDB.Models.Transactions", b =>
                 {
-                    b.HasOne("Expense.Logger.Data.ExpenseLoggerDB.Models.BankAccounts", "BankAccounts")
+                    b.HasOne("Expense.Logger.Data.ExpenseLoggerDB.Models.BankAccounts", "BankAccount")
                         .WithMany("Transactions")
                         .HasForeignKey("BankAccountId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -120,7 +120,7 @@ namespace Expense.Logger.Data.ExpenseLoggerDB.Migrations
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.Navigation("BankAccounts");
+                    b.Navigation("BankAccount");
 
                     b.Navigation("Category");
                 });

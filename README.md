@@ -23,7 +23,7 @@ Requests flow `Controller → Handler (validation + rules) → Repository → My
 
 | Method | Route | Description |
 | --- | --- | --- |
-| `POST` | `/transactions` | Create a transaction. Body: `name`, `amount`, `date`, `type` (`Expense`, `Income` or `Transfer`), optional `description` and `categoryId`. The date cannot be in the future and the category must exist. |
+| `POST` | `/transactions` | Create a transaction. Body: `name`, `amount`, `date`, `type` (`Expense`, `Income` or `Transfer`), optional `description` and `categoryId`. The date cannot be in the future and the category must exist. See [Signed amounts](#signed-amounts). |
 | `GET` | `/transactions/{id}` | Get one transaction, including its category and bank account. Returns `404` if it does not exist. |
 | `GET` | `/transactions` | List transactions, paged and filtered. |
 
@@ -31,9 +31,13 @@ Query parameters for `GET /transactions`:
 
 - `pageNumber` (default `1`) and `pageSize` (default `10`)
 - `startDate`, `endDate`
-- `minAmount`, `maxAmount`
+- `minAmount`, `maxAmount` (compared against the absolute value of the amount)
 - `type`
 - `search` (matches name or description)
+
+### Signed amounts
+
+Amounts are signed: expenses are negative, income is positive, and transfers are signed by direction (out is negative, in is positive). `POST /transactions` rejects a wrong sign (or a zero amount) with a `400` and a field error on `amount`.
 
 ## Running locally
 
