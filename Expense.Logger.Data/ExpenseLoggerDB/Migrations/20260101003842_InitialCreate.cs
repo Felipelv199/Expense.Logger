@@ -3,7 +3,7 @@ using MySql.EntityFrameworkCore.Metadata;
 
 #nullable disable
 
-namespace Expense.Logger.Data.Migrations;
+namespace Expense.Logger.Data.ExpenseLoggerDB.Migrations;
 
 /// <inheritdoc />
 public partial class InitialCreate : Migration

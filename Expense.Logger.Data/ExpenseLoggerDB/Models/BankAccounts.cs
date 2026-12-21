@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Expense.Logger.Data.Models;
+namespace Expense.Logger.Data.ExpenseLoggerDB.Models;
 
 [PrimaryKey(nameof(BankAccountId))]
 [Table("bank_accounts")]

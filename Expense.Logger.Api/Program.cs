@@ -1,9 +1,9 @@
 using Expense.Logger.Api.Filters;
 using Expense.Logger.Business.Implementations;
 using Expense.Logger.Business.Interfaces;
-using Expense.Logger.Data;
-using Expense.Logger.Data.Implementations;
-using Expense.Logger.Data.Interfaces;
+using Expense.Logger.Data.ExpenseLoggerDB;
+using Expense.Logger.Data.ExpenseLoggerDB.Implementations;
+using Expense.Logger.Data.ExpenseLoggerDB.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Expense.Logger.Data.Models;
+namespace Expense.Logger.Data.ExpenseLoggerDB.Models;
 
 public abstract class BaseDataModel
 {

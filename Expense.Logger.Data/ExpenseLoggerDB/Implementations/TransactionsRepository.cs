@@ -1,8 +1,8 @@
-﻿using Expense.Logger.Data.Interfaces;
-using Expense.Logger.Data.Models;
+﻿using Expense.Logger.Data.ExpenseLoggerDB.Interfaces;
+using Expense.Logger.Data.ExpenseLoggerDB.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace Expense.Logger.Data.Implementations;
+namespace Expense.Logger.Data.ExpenseLoggerDB.Implementations;
 
 public class TransactionsRepository(IDbContextFactory<ExpenseLoggerDbContext> contextFactory) : ITransactionsRepository
 {

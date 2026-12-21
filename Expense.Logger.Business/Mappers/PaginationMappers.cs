@@ -1,5 +1,5 @@
 ﻿using Expense.Logger.Business.Models;
-using Expense.Logger.Data.Models;
+using Expense.Logger.Data.ExpenseLoggerDB.Models;
 
 namespace Expense.Logger.Business.Mappers;
 

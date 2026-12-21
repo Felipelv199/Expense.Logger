@@ -1,7 +1,7 @@
-﻿using Expense.Logger.Data.Models;
+﻿using Expense.Logger.Data.ExpenseLoggerDB.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace Expense.Logger.Data;
+namespace Expense.Logger.Data.ExpenseLoggerDB;
 
 public class ExpenseLoggerDbContext(DbContextOptions<ExpenseLoggerDbContext> options) : DbContext(options)
 {

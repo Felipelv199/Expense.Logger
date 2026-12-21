@@ -1,6 +1,6 @@
-﻿using Expense.Logger.Data.Models;
+﻿using Expense.Logger.Data.ExpenseLoggerDB.Models;
 
-namespace Expense.Logger.Data.Interfaces;
+namespace Expense.Logger.Data.ExpenseLoggerDB.Interfaces;
 
 public interface ITransactionsRepository
 {

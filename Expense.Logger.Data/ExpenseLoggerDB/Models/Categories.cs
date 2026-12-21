@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
-namespace Expense.Logger.Data.Models;
+namespace Expense.Logger.Data.ExpenseLoggerDB.Models;
 
 [PrimaryKey(nameof(CategoryId))]
 public class Categories : BaseDataModel

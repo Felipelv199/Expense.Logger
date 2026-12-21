@@ -1,4 +1,4 @@
-﻿namespace Expense.Logger.Data.Models;
+﻿namespace Expense.Logger.Data.ExpenseLoggerDB.Models;
 
 public class TransactionsFilter
 {
