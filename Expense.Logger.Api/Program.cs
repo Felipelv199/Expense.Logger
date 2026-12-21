@@ -4,6 +4,8 @@ using Expense.Logger.Business.Interfaces;
 using Expense.Logger.Data.ExpenseLoggerDB;
 using Expense.Logger.Data.ExpenseLoggerDB.Implementations;
 using Expense.Logger.Data.ExpenseLoggerDB.Interfaces;
+using Expense.Logger.Data.PDFReader.Implementations;
+using Expense.Logger.Data.PDFReader.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,9 +19,13 @@ builder.Services.AddControllers(options =>
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<ITransactionsHandler, TransactionHandler>();
+builder.Services.AddSingleton<IImportsHandler, ImportHandler>();
+builder.Services.AddSingleton<IStatementParser, OtpStatementParser>();
+builder.Services.AddSingleton<IStatementFileReader, PdfStatementFileReader>();
 
 builder.Services.AddSingleton<ICatgoriesRepository, CatgoriesRepository>();
 builder.Services.AddSingleton<ITransactionsRepository, TransactionsRepository>();
+builder.Services.AddSingleton<IBankAccountsRepository, BankAccountsRepository>();
 
 // Supplied via user secrets in development or the ConnectionStrings__ExpenseLoggerDatabase
 // environment variable elsewhere; appsettings.json only holds an empty placeholder.
@@ -52,3 +58,6 @@ app.MapDefaultControllerRoute();
 app.MapFallbackToFile("/index.html");
 
 app.Run();
+
+// Makes the entry point visible to WebApplicationFactory in the test project.
+public partial class Program;
