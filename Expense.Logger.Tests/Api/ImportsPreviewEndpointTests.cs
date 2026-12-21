@@ -106,6 +106,34 @@ public class ImportsPreviewEndpointTests(ApiFactory factory) : IClassFixture<Api
         Assert.Contains("99", body.GetProperty("message").GetString());
     }
 
+    [Fact]
+    public async Task Preview_MissingBankId_Returns400()
+    {
+        var (status, _) = await Post(Form(SamplePdf(), "3", bankId: null));
+
+        Assert.Equal(HttpStatusCode.BadRequest, status);
+    }
+
+    [Fact]
+    public async Task Preview_UnknownBankId_Returns400WithErrorResponse()
+    {
+        var (status, body) = await Post(Form(SamplePdf(), "3", bankId: "99"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, status);
+        Assert.Equal(400, body.GetProperty("status").GetInt32());
+        Assert.Equal("Bank with id 99 not found.", body.GetProperty("message").GetString());
+    }
+
+    [Fact]
+    public async Task Preview_AccountFromAnotherBank_Returns400WithErrorResponse()
+    {
+        var (status, body) = await Post(Form(SamplePdf(), "4"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, status);
+        Assert.Equal(400, body.GetProperty("status").GetInt32());
+        Assert.Equal("Bank account with id 4 does not belong to the bank with id 1.", body.GetProperty("message").GetString());
+    }
+
     [Theory]
     [InlineData(new byte[0], "file")]
     [InlineData(new byte[] { 1, 2, 3, 4 }, "file")]
