@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Expense.Logger.Tests.Api;
 
-/// <summary>Hosts the API with a fake bank account repository; no database is used.</summary>
+/// <summary>Hosts the API with fake bank and bank account repositories; no database is used.</summary>
 public class ApiFactory : WebApplicationFactory<Program>
 {
     static ApiFactory() =>
@@ -17,6 +17,8 @@ public class ApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
         builder.ConfigureServices(services =>
         {
+            services.RemoveAll<IBanksRepository>();
+            services.AddSingleton<IBanksRepository, FakeBanksRepository>();
             services.RemoveAll<IBankAccountsRepository>();
             services.AddSingleton<IBankAccountsRepository, FakeBankAccountsRepository>();
         });

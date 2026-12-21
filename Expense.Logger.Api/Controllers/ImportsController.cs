@@ -18,6 +18,6 @@ public class ImportsController(IImportsHandler importsHandler) : ControllerBase(
         using var memory = new MemoryStream();
         await request.File.CopyToAsync(memory);
 
-        return Ok(await importsHandler.PreviewAsync(memory.ToArray(), request.BankAccountId!.Value));
+        return Ok(await importsHandler.PreviewAsync(memory.ToArray(), request.BankId!.Value, request.BankAccountId!.Value));
     }
 }

@@ -2,8 +2,6 @@ namespace Expense.Logger.Business.Models.Import;
 
 public class ParsedStatement
 {
-    public string Bank { get; set; }
-
     public string Currency { get; set; }
 
     public DateOnly PeriodStart { get; set; }

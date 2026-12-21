@@ -47,7 +47,8 @@ public class HttpResponseExceptionFilter : IActionFilter, IOrderedFilter
         TransactionNotFound => HttpStatusCode.NotFound,
 
         TransactionCategoryNotFound or BankAccountNotFound or InvalidTransactionCreateException or InvalidTransactionQueryException
-            or InvalidStatementFileException or UnsupportedStatementException => HttpStatusCode.BadRequest,
+            or InvalidStatementFileException or UnsupportedStatementException
+            or BankNotFound or BankAccountNotInBank or StatementBankMismatch => HttpStatusCode.BadRequest,
 
         _ => HttpStatusCode.InternalServerError,
     };
@@ -59,6 +60,10 @@ public class HttpResponseExceptionFilter : IActionFilter, IOrderedFilter
         TransactionCategoryNotFound transactionCategoryNotFound => transactionCategoryNotFound.Message,
 
         BankAccountNotFound bankAccountNotFound => bankAccountNotFound.Message,
+
+        BankNotFound bankNotFound => bankNotFound.Message,
+
+        BankAccountNotInBank bankAccountNotInBank => bankAccountNotInBank.Message,
 
         InvalidDataException invalidDataException => invalidDataException.Message,
 

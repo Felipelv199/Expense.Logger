@@ -9,6 +9,15 @@ public class FakeBankAccountsRepository : IBankAccountsRepository
 
     public const string KnownName = "OTP current account";
 
-    public Task<BankAccounts> Find(long bankAccountId) =>
-        Task.FromResult(bankAccountId == KnownId ? new BankAccounts { BankAccountId = KnownId, Name = KnownName } : null);
+    public const long OtherBankId = 4;
+
+    public const long NoBankId = 5;
+
+    public Task<BankAccounts> Find(long bankAccountId) => Task.FromResult(bankAccountId switch
+    {
+        KnownId => new BankAccounts { BankAccountId = KnownId, Name = KnownName, BankId = FakeBanksRepository.OtpId },
+        OtherBankId => new BankAccounts { BankAccountId = OtherBankId, Name = "Sample account", BankId = FakeBanksRepository.UnsupportedId },
+        NoBankId => new BankAccounts { BankAccountId = NoBankId, Name = "Cash" },
+        _ => null
+    });
 }

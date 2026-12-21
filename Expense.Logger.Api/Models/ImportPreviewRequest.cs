@@ -9,5 +9,8 @@ public class ImportPreviewRequest
 
     // Nullable so that a missing field fails [Required] instead of silently becoming 0.
     [Required]
+    public long? BankId { get; set; }
+
+    [Required]
     public long? BankAccountId { get; set; }
 }

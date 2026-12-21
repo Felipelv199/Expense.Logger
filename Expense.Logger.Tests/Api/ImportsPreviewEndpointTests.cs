@@ -9,7 +9,7 @@ public class ImportsPreviewEndpointTests(ApiFactory factory) : IClassFixture<Api
 {
     private readonly HttpClient _client = factory.CreateClient();
 
-    private static MultipartFormDataContent Form(byte[] file = null, string bankAccountId = null)
+    private static MultipartFormDataContent Form(byte[] file = null, string bankAccountId = null, string bankId = "1")
     {
         var form = new MultipartFormDataContent();
 
@@ -19,6 +19,9 @@ public class ImportsPreviewEndpointTests(ApiFactory factory) : IClassFixture<Api
             content.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
             form.Add(content, "file", "statement.pdf");
         }
+
+        if (bankId is not null)
+            form.Add(new StringContent(bankId), "bankId");
 
         if (bankAccountId is not null)
             form.Add(new StringContent(bankAccountId), "bankAccountId");
@@ -42,7 +45,8 @@ public class ImportsPreviewEndpointTests(ApiFactory factory) : IClassFixture<Api
         var (status, body) = await Post(Form(SamplePdf(), "3"));
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Equal("OTP banka", body.GetProperty("bank").GetString());
+        Assert.Equal("OTP Banka", body.GetProperty("bank").GetString());
+        Assert.Equal(1, body.GetProperty("bankId").GetInt64());
         Assert.Equal(3, body.GetProperty("bankAccountId").GetInt64());
         Assert.Equal("EUR", body.GetProperty("currency").GetString());
         Assert.Equal("2026-11-01", body.GetProperty("periodStart").GetString());

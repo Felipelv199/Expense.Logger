@@ -4,6 +4,8 @@ public class StatementPreview
 {
     public string Bank { get; set; }
 
+    public long BankId { get; set; }
+
     public long BankAccountId { get; set; }
 
     public string Currency { get; set; }

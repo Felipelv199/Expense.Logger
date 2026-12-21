@@ -1,5 +1,6 @@
 using Expense.Logger.Business.Helpers;
 using Expense.Logger.Business.Interfaces;
+using Expense.Logger.Business.Mappers;
 using Expense.Logger.Business.Models.Exceptions;
 using Expense.Logger.Business.Models.Import;
 using Expense.Logger.Business.Models.Transaction;
@@ -12,21 +13,29 @@ using InvalidDataException = Expense.Logger.Business.Models.Exceptions.InvalidDa
 namespace Expense.Logger.Business.Implementations;
 
 public class ImportHandler(
+    IBanksRepository banksRepository,
     IBankAccountsRepository bankAccountsRepository,
     IStatementFileReader statementFileReader,
     IEnumerable<IStatementParser> statementParsers) : IImportsHandler
 {
-    public async Task<StatementPreview> PreviewAsync(byte[] file, long bankAccountId)
+    public async Task<StatementPreview> PreviewAsync(byte[] file, long bankId, long bankAccountId)
     {
+        var bank = (await banksRepository.Find(bankId))?.ToBusinessModel()
+            ?? throw new BankNotFound(bankId);
+
         var bankAccount = await bankAccountsRepository.Find(bankAccountId)
             ?? throw new BankAccountNotFound(bankAccountId);
 
-        var statement = ParseStatement(file);
+        if (bankAccount.BankId != bankId)
+            throw new BankAccountNotInBank(bankAccountId, bankId);
+
+        var statement = ParseStatement(file, bank.Name);
         var balanceCheck = BalanceChecker.Check(statement);
 
         return new StatementPreview
         {
-            Bank = statement.Bank,
+            Bank = bank.Name,
+            BankId = bankId,
             BankAccountId = bankAccountId,
             Currency = statement.Currency,
             PeriodStart = statement.PeriodStart,
@@ -40,8 +49,11 @@ public class ImportHandler(
         };
     }
 
-    private ParsedStatement ParseStatement(byte[] file)
+    private ParsedStatement ParseStatement(byte[] file, string bankName)
     {
+        var parser = statementParsers.FirstOrDefault(p => p.BankName.Equals(bankName, StringComparison.OrdinalIgnoreCase))
+            ?? throw new UnsupportedStatementException($"Statements from bank {bankName} are not supported");
+
         IReadOnlyList<StatementWord> words;
 
         try
@@ -53,8 +65,8 @@ public class ImportHandler(
             throw new InvalidStatementFileException(exception.Message);
         }
 
-        var parser = statementParsers.FirstOrDefault(p => p.CanParse(words))
-            ?? throw new UnsupportedStatementException();
+        if (!parser.CanParse(words))
+            throw new StatementBankMismatch(bankName);
 
         return parser.Parse(words);
     }

@@ -28,11 +28,13 @@ public class PrivateStatementSmokeTests
         var files = Files();
         Skip.If(files.Length == 0, "No private fixtures in tests/fixtures/private/");
 
-        var handler = new ImportHandler(new FakeBankAccountsRepository(), new PdfStatementFileReader(), [new OtpStatementParser()]);
+        var handler = new ImportHandler(
+            new FakeBanksRepository(), new FakeBankAccountsRepository(), new PdfStatementFileReader(), [new OtpStatementParser()]);
 
         foreach (var file in files)
         {
-            var preview = await handler.PreviewAsync(await File.ReadAllBytesAsync(file), FakeBankAccountsRepository.KnownId);
+            var preview = await handler.PreviewAsync(
+                await File.ReadAllBytesAsync(file), FakeBanksRepository.OtpId, FakeBankAccountsRepository.KnownId);
 
             Assert.True(preview.Reconciled, $"{Path.GetFileName(file)} did not reconcile");
             Assert.NotEmpty(preview.Rows);

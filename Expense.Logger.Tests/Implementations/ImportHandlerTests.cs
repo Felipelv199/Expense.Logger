@@ -10,17 +10,21 @@ namespace Expense.Logger.Tests.Implementations;
 public class ImportHandlerTests
 {
     private readonly ImportHandler _handler = new(
-        new FakeBankAccountsRepository(), new PdfStatementFileReader(), [new OtpStatementParser()]);
+        new FakeBanksRepository(), new FakeBankAccountsRepository(), new PdfStatementFileReader(), [new OtpStatementParser()]);
 
-    private Task<StatementPreview> Preview(byte[] file, long bankAccountId = FakeBankAccountsRepository.KnownId) =>
-        _handler.PreviewAsync(file, bankAccountId);
+    private Task<StatementPreview> Preview(
+        byte[] file,
+        long bankAccountId = FakeBankAccountsRepository.KnownId,
+        long bankId = FakeBanksRepository.OtpId) =>
+        _handler.PreviewAsync(file, bankId, bankAccountId);
 
     [Fact]
     public async Task PreviewAsync_SampleStatement_ReturnsReconciledPreviewWithTypedRows()
     {
         var preview = await Preview(OtpStatementPdf.Build(1000m, OtpStatementPdf.SampleRows(), rowsPerPage: 3));
 
-        Assert.Equal("OTP banka", preview.Bank);
+        Assert.Equal("OTP Banka", preview.Bank);
+        Assert.Equal(FakeBanksRepository.OtpId, preview.BankId);
         Assert.Equal(FakeBankAccountsRepository.KnownId, preview.BankAccountId);
         Assert.Equal("EUR", preview.Currency);
         Assert.Equal(1000m, preview.OpeningBalance);
@@ -86,7 +90,41 @@ public class ImportHandlerTests
     }
 
     [Fact]
-    public async Task PreviewAsync_PdfNoParserRecognises_ThrowsUnsupportedStatement() =>
-        await Assert.ThrowsAsync<UnsupportedStatementException>(
+    public async Task PreviewAsync_UnknownBank_ThrowsBeforeReadingTheFile()
+    {
+        var exception = await Assert.ThrowsAsync<BankNotFound>(() => Preview("not a pdf"u8.ToArray(), bankId: 99));
+
+        Assert.Equal(99, exception.BankId);
+    }
+
+    [Theory]
+    [InlineData(FakeBankAccountsRepository.OtherBankId)]
+    [InlineData(FakeBankAccountsRepository.NoBankId)]
+    public async Task PreviewAsync_AccountNotInTheBank_ThrowsBankAccountNotInBank(long bankAccountId)
+    {
+        var exception = await Assert.ThrowsAsync<BankAccountNotInBank>(
+            () => Preview("not a pdf"u8.ToArray(), bankAccountId));
+
+        Assert.Equal(bankAccountId, exception.BankAccountId);
+    }
+
+    [Fact]
+    public async Task PreviewAsync_BankWithoutAParser_NeverTriesAnotherBanksParser()
+    {
+        var exception = await Assert.ThrowsAsync<UnsupportedStatementException>(() => Preview(
+            OtpStatementPdf.Build(1000m, OtpStatementPdf.SampleRows()),
+            FakeBankAccountsRepository.OtherBankId,
+            FakeBanksRepository.UnsupportedId));
+
+        Assert.Equal("Statements from bank Sample bank are not supported", exception.Details.Description);
+    }
+
+    [Fact]
+    public async Task PreviewAsync_PdfFromAnotherBank_ThrowsStatementBankMismatch()
+    {
+        var exception = await Assert.ThrowsAsync<StatementBankMismatch>(
             () => Preview(TestPdf.Create([new TestText("Hello", 50, 50)])));
+
+        Assert.Equal("file", exception.Details.FieldName);
+    }
 }

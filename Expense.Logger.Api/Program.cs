@@ -26,6 +26,7 @@ builder.Services.AddSingleton<IStatementFileReader, PdfStatementFileReader>();
 builder.Services.AddSingleton<ICatgoriesRepository, CatgoriesRepository>();
 builder.Services.AddSingleton<ITransactionsRepository, TransactionsRepository>();
 builder.Services.AddSingleton<IBankAccountsRepository, BankAccountsRepository>();
+builder.Services.AddSingleton<IBanksRepository, BanksRepository>();
 
 // Supplied via user secrets in development or the ConnectionStrings__ExpenseLoggerDatabase
 // environment variable elsewhere; appsettings.json only holds an empty placeholder.

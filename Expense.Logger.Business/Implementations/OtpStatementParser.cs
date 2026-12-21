@@ -8,7 +8,7 @@ namespace Expense.Logger.Business.Implementations;
 
 public class OtpStatementParser : IStatementParser
 {
-    public const string BankName = "OTP banka";
+    public string BankName => "OTP banka";
 
     public bool CanParse(IReadOnlyList<StatementWord> words) =>
         words.Any(w => w.Text.Equals("OTP", StringComparison.OrdinalIgnoreCase)) && StatementLayout.HasTableHeader(words);
@@ -31,7 +31,6 @@ public class OtpStatementParser : IStatementParser
 
         return new ParsedStatement
         {
-            Bank = BankName,
             Currency = table.Currency,
             PeriodStart = table.PeriodStart.Value,
             PeriodEnd = table.PeriodEnd.Value,
