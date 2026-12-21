@@ -25,6 +25,9 @@ namespace Expense.Logger.Data.ExpenseLoggerDB.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("BankId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime(6)");
@@ -38,7 +41,31 @@ namespace Expense.Logger.Data.ExpenseLoggerDB.Migrations
 
                     b.HasKey("BankAccountId");
 
+                    b.HasIndex("BankId");
+
                     b.ToTable("bank_accounts");
+                });
+
+            modelBuilder.Entity("Expense.Logger.Data.ExpenseLoggerDB.Models.Banks", b =>
+                {
+                    b.Property<long>("BankId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("BankId");
+
+                    b.ToTable("banks");
                 });
 
             modelBuilder.Entity("Expense.Logger.Data.ExpenseLoggerDB.Models.Categories", b =>
@@ -108,6 +135,16 @@ namespace Expense.Logger.Data.ExpenseLoggerDB.Migrations
                     b.ToTable("Transactions");
                 });
 
+            modelBuilder.Entity("Expense.Logger.Data.ExpenseLoggerDB.Models.BankAccounts", b =>
+                {
+                    b.HasOne("Expense.Logger.Data.ExpenseLoggerDB.Models.Banks", "Bank")
+                        .WithMany("BankAccounts")
+                        .HasForeignKey("BankId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Bank");
+                });
+
             modelBuilder.Entity("Expense.Logger.Data.ExpenseLoggerDB.Models.Transactions", b =>
                 {
                     b.HasOne("Expense.Logger.Data.ExpenseLoggerDB.Models.BankAccounts", "BankAccount")
@@ -128,6 +165,11 @@ namespace Expense.Logger.Data.ExpenseLoggerDB.Migrations
             modelBuilder.Entity("Expense.Logger.Data.ExpenseLoggerDB.Models.BankAccounts", b =>
                 {
                     b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("Expense.Logger.Data.ExpenseLoggerDB.Models.Banks", b =>
+                {
+                    b.Navigation("BankAccounts");
                 });
 
             modelBuilder.Entity("Expense.Logger.Data.ExpenseLoggerDB.Models.Categories", b =>

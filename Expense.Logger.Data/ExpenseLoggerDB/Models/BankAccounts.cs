@@ -11,5 +11,9 @@ public class BankAccounts : BaseDataModel
 
     public string Name { get; set; } = null!;
 
+    public long? BankId { get; set; }
+
+    public Banks Bank { get; set; }
+
     public ICollection<Transactions> Transactions { get; set; } = [];
 }
