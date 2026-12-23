@@ -9,3 +9,25 @@ GET {{Expense.Logger.Server_HostAddress}}/transactions/
 Accept: application/json
 
 ###
+
+# Preview an OTP banka statement (nothing is saved). bankId must be the "OTP banka" row in banks,
+# and bankAccountId an account of that bank.
+POST {{Expense.Logger.Server_HostAddress}}/imports/preview
+Content-Type: multipart/form-data; boundary=----StatementBoundary
+
+------StatementBoundary
+Content-Disposition: form-data; name="bankId"
+
+1
+------StatementBoundary
+Content-Disposition: form-data; name="bankAccountId"
+
+3
+------StatementBoundary
+Content-Disposition: form-data; name="file"; filename="statement.pdf"
+Content-Type: application/pdf
+
+< ./statement.pdf
+------StatementBoundary--
+
+###

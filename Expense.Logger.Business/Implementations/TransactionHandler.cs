@@ -5,7 +5,7 @@ using Expense.Logger.Business.Models;
 using Expense.Logger.Business.Models.Exceptions;
 using Expense.Logger.Business.Models.Transaction;
 using Expense.Logger.Business.Validators;
-using Expense.Logger.Data.Interfaces;
+using Expense.Logger.Data.ExpenseLoggerDB.Interfaces;
 
 namespace Expense.Logger.Business.Implementations;
 

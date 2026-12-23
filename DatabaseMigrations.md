@@ -7,10 +7,10 @@ To manage database migrations effectively, you can follow these steps:
 After making changes to your data model or models, you can create a new migration using the following command in your terminal:
 
 ```powershell
-cd ./Expense.Logger.Api ; dotnet ef migrations add InitialCreate --project ..\Expense.Logger.Data
+cd ./Expense.Logger.Api ; dotnet ef migrations add <MigrationName> --project ..\Expense.Logger.Data --output-dir ExpenseLoggerDB/Migrations
 ```
 
-This command will generate a new migration file to the Migrations folder in the specified project directory (`Expense.Logger.Data` in this case).
+This command will generate a new migration file to `ExpenseLoggerDB/Migrations` in the specified project directory (`Expense.Logger.Data` in this case).
 
 ## To apply migrations to the database:
 

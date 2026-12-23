@@ -21,7 +21,10 @@ public class HttpResponseExceptionFilter : IActionFilter, IOrderedFilter
             return;
         }
 
-        context.Result = new ObjectResult(BuildErrorResponse(context.Exception));
+        var errorResponse = BuildErrorResponse(context.Exception);
+
+        // The HTTP status must match the body, otherwise clients get a 200 carrying an error.
+        context.Result = new ObjectResult(errorResponse) { StatusCode = errorResponse.Status };
         context.ExceptionHandled = true;
     }
 
@@ -43,7 +46,9 @@ public class HttpResponseExceptionFilter : IActionFilter, IOrderedFilter
     {
         TransactionNotFound => HttpStatusCode.NotFound,
 
-        TransactionCategoryNotFound or InvalidTransactionCreateException or InvalidTransactionQueryException => HttpStatusCode.BadRequest,
+        TransactionCategoryNotFound or BankAccountNotFound or InvalidTransactionCreateException or InvalidTransactionQueryException
+            or InvalidStatementFileException or UnsupportedStatementException
+            or BankNotFound or BankAccountNotInBank or StatementBankMismatch => HttpStatusCode.BadRequest,
 
         _ => HttpStatusCode.InternalServerError,
     };
@@ -53,6 +58,12 @@ public class HttpResponseExceptionFilter : IActionFilter, IOrderedFilter
         TransactionNotFound transactionNotFound => transactionNotFound.Message,
 
         TransactionCategoryNotFound transactionCategoryNotFound => transactionCategoryNotFound.Message,
+
+        BankAccountNotFound bankAccountNotFound => bankAccountNotFound.Message,
+
+        BankNotFound bankNotFound => bankNotFound.Message,
+
+        BankAccountNotInBank bankAccountNotInBank => bankAccountNotInBank.Message,
 
         InvalidDataException invalidDataException => invalidDataException.Message,
 

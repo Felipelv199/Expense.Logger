@@ -23,4 +23,5 @@ jobs:
       - name: Build
         run: dotnet build Expense.Logger.slnx --no-restore --configuration Release
 
-      # Add a "dotnet test" step here once a test project exists.
+      - name: Test
+        run: dotnet test Expense.Logger.Tests/Expense.Logger.Tests.csproj --no-build --configuration Release

@@ -14,8 +14,11 @@ The solution (`Expense.Logger.slnx`) is split into three C# projects and one fro
 | --- | --- |
 | `Expense.Logger.Api` | ASP.NET Core controllers (thin HTTP handlers), a global exception filter that turns business exceptions into consistent JSON error responses, and DI wiring in `Program.cs`. |
 | `Expense.Logger.Business` | Handlers with the application logic, validators, business models and custom exceptions, and extension-method mappers between business models and data entities. |
-| `Expense.Logger.Data` | EF Core `DbContext` on the MySQL provider (`MySql.EntityFrameworkCore`), entities (`Transactions`, `Categories`, `BankAccounts`), repositories and migrations. |
+| `Expense.Logger.Data` | `ExpenseLoggerDB/`: EF Core `DbContext` on the MySQL provider (`MySql.EntityFrameworkCore`), entities (`Transactions`, `Categories`, `BankAccounts`, `Banks`), repositories and migrations. `PDFReader/`: reads a PDF statement into words with positions (PdfPig). |
+| `Expense.Logger.Tests` | xUnit tests, run in CI. Statement fixtures are synthetic PDFs built in the tests. |
 | `expense.logger.client` | Vite + React + TypeScript client. Currently still the project template. |
+
+A bank has many accounts and an account has at most one bank: `bank_accounts.BankId` is optional and is cleared when the bank is deleted.
 
 Requests flow `Controller → Handler (validation + rules) → Repository → MySQL`. Controllers contain no try/catch; handlers throw business exceptions and the exception filter maps them to HTTP status codes (`404` for a missing transaction, `400` for invalid input or an unknown category).
 
@@ -23,17 +26,40 @@ Requests flow `Controller → Handler (validation + rules) → Repository → My
 
 | Method | Route | Description |
 | --- | --- | --- |
-| `POST` | `/transactions` | Create a transaction. Body: `name`, `amount`, `date`, `type` (`Expense`, `Income` or `Transfer`), optional `description` and `categoryId`. The date cannot be in the future and the category must exist. |
+| `POST` | `/transactions` | Create a transaction. Body: `name`, `amount`, `date`, `type` (`Expense`, `Income` or `Transfer`), optional `description` and `categoryId`. The date cannot be in the future and the category must exist. See [Signed amounts](#signed-amounts). |
 | `GET` | `/transactions/{id}` | Get one transaction, including its category and bank account. Returns `404` if it does not exist. |
 | `GET` | `/transactions` | List transactions, paged and filtered. |
+| `POST` | `/imports/preview` | Upload an OTP banka PDF statement (multipart: `file`, `bankId`, `bankAccountId`) and get the parsed rows back. Nothing is saved. See [Import preview](#import-preview). |
 
 Query parameters for `GET /transactions`:
 
 - `pageNumber` (default `1`) and `pageSize` (default `10`)
 - `startDate`, `endDate`
-- `minAmount`, `maxAmount`
+- `minAmount`, `maxAmount` (compared against the absolute value of the amount)
 - `type`
 - `search` (matches name or description)
+
+### Signed amounts
+
+Amounts are signed: expenses are negative, income is positive, and transfers are signed by direction (out is negative, in is positive). `POST /transactions` rejects a wrong sign (or a zero amount) with a `400` and a field error on `amount`.
+
+### Import preview
+
+`POST /imports/preview` takes a multipart form with `file` (the PDF), `bankId` and `bankAccountId` (an account of that bank), all required. The statement is processed in memory only and nothing is written to disk or the database.
+
+The bank and the account are checked first. The parser is then chosen by the bank's id and only that one is tried. The only supported bank is OTP banka, whose id is read from the `BankIds:Otp` setting (see [Running locally](#running-locally)). There are no bank endpoints yet, so add the bank to the database and assign it to your accounts, for example:
+
+```sql
+INSERT INTO banks (Name, CreatedAt, UpdatedAt) VALUES ('OTP banka', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6));
+UPDATE bank_accounts SET BankId = LAST_INSERT_ID() WHERE BankAccountId = <id>;
+```
+
+The response has the bank, `bankId`, `bankAccountId`, currency, period, opening and closing balance, a `reconciled` flag and the rows. Each row has `date`, signed `amount`, `type` (`Expense`, `Income` or `Transfer`), `name`, a cleaned `description`, the bank's `reference`, `account` (the name of the chosen bank account), `accountDestiny` (always `null` for now), a `status` (`new` or `invalid`) and `issues`.
+
+- Money out is an `Expense`, money in is `Income`; card top-ups to Revolut and ATM withdrawals are `Transfer` (out).
+- The balance is checked per row and for the whole statement. A mismatch still returns `200` with `reconciled: false` and the row where it breaks marked `invalid`.
+- IBANs, card numbers and authorization codes are removed from the output.
+- These return `400` with an error response: an unknown `bankId` or `bankAccountId`; an account of another bank or of none; a bank with no parser; an empty, non-PDF or encrypted file; and a statement that is not from the selected bank.
 
 ## Running locally
 
@@ -64,7 +90,18 @@ dotnet ef database update --project ../Expense.Logger.Data
 
 More on migrations in [DatabaseMigrations.md](DatabaseMigrations.md).
 
-### 3. Run
+### 3. Configure the bank ids
+
+Every bank with a statement parser needs its id from the `banks` table. `appsettings.json` has no value for it, and the API refuses to start without one. Add the bank as shown in [Import preview](#import-preview), then:
+
+```bash
+cd Expense.Logger.Api
+dotnet user-secrets set "BankIds:Otp" <id>
+```
+
+Outside development, set the environment variable `BankIds__Otp`.
+
+### 4. Run
 
 ```bash
 cd expense.logger.client
@@ -83,17 +120,18 @@ The API listens on `https://localhost:7232` / `http://localhost:5298`; the clien
 Done:
 
 - Create, get by id, and paged/filtered listing of transactions
+- OTP banka statement import preview
+- Automated tests (xUnit) in CI
 - Validation and consistent error responses
-- EF Core schema and migrations for transactions, categories and bank accounts
+- EF Core schema and migrations for transactions, categories, bank accounts and banks
 - CI build on GitHub Actions
 
 Not done yet:
 
 - Update and delete transactions (`UpdateAsync` / `DeleteAsync` still throw `NotImplementedException`)
-- Endpoints for categories and bank accounts
+- Endpoints for categories, bank accounts and banks
 - Budgets
 - The React UI
-- Automated tests
 - Authentication
 
 ## History

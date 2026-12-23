@@ -49,3 +49,5 @@ node_modules/
 
 # Configuration files
 **/*.Development.json
+# Real bank statements used for local smoke tests; never commit these
+tests/fixtures/private/

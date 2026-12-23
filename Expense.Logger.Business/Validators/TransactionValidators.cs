@@ -11,6 +11,28 @@ public static class TransactionValidators
         {
             throw new InvalidTransactionCreateException(nameof(transaction.Date), $"{nameof(transaction.Date)} cannot be in the future");
         }
+
+        if (transaction.Type is not null)
+        {
+            ValidateAmountSign(transaction.Type.Value, transaction.Amount);
+        }
+    }
+
+    // Amounts are signed: expenses negative, income positive, transfers signed by direction (never zero).
+    public static void ValidateAmountSign(TransactionType type, decimal amount)
+    {
+        var issue = type switch
+        {
+            TransactionType.Expense when amount >= 0 => $"{nameof(TransactionCreate.Amount)} must be negative for an expense",
+            TransactionType.Income when amount <= 0 => $"{nameof(TransactionCreate.Amount)} must be positive for income",
+            TransactionType.Transfer when amount == 0 => $"{nameof(TransactionCreate.Amount)} cannot be zero for a transfer",
+            _ => null
+        };
+
+        if (issue is not null)
+        {
+            throw new InvalidTransactionCreateException(nameof(TransactionCreate.Amount), issue);
+        }
     }
 
     public static void ValidateTransactionQuery(TransactionQuery query)
