@@ -1,6 +1,7 @@
 using Expense.Logger.Business.Helpers;
 using Expense.Logger.Business.Interfaces;
 using Expense.Logger.Business.Mappers;
+using Expense.Logger.Business.Models;
 using Expense.Logger.Business.Models.Exceptions;
 using Expense.Logger.Business.Models.Import;
 using Expense.Logger.Business.Models.Transaction;
@@ -29,7 +30,7 @@ public class ImportHandler(
         if (bankAccount.BankId != bankId)
             throw new BankAccountNotInBank(bankAccountId, bankId);
 
-        var statement = ParseStatement(file, bank.Name);
+        var statement = ParseStatement(file, bank);
         var balanceCheck = BalanceChecker.Check(statement);
 
         return new StatementPreview
@@ -49,10 +50,10 @@ public class ImportHandler(
         };
     }
 
-    private ParsedStatement ParseStatement(byte[] file, string bankName)
+    private ParsedStatement ParseStatement(byte[] file, Bank bank)
     {
-        var parser = statementParsers.FirstOrDefault(p => p.BankName.Equals(bankName, StringComparison.OrdinalIgnoreCase))
-            ?? throw new UnsupportedStatementException($"Statements from bank {bankName} are not supported");
+        var parser = statementParsers.FirstOrDefault(p => p.BankId == bank.Id)
+            ?? throw new UnsupportedStatementException($"Statements from bank {bank.Name} are not supported");
 
         IReadOnlyList<StatementWord> words;
 
@@ -66,7 +67,7 @@ public class ImportHandler(
         }
 
         if (!parser.CanParse(words))
-            throw new StatementBankMismatch(bankName);
+            throw new StatementBankMismatch(bank.Name);
 
         return parser.Parse(words);
     }

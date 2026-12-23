@@ -5,8 +5,8 @@ namespace Expense.Logger.Business.Interfaces;
 
 public interface IStatementParser
 {
-    /// <summary>Name of the bank whose statements this parser reads, matched against the bank's name.</summary>
-    string BankName { get; }
+    /// <summary>Id of the bank whose statements this parser reads.</summary>
+    long BankId { get; }
 
     /// <summary>Whether this parser recognises the statement behind the given words.</summary>
     bool CanParse(IReadOnlyList<StatementWord> words);

@@ -8,7 +8,7 @@ namespace Expense.Logger.Business.Implementations;
 
 public class OtpStatementParser : IStatementParser
 {
-    public string BankName => "OTP banka";
+    public long BankId => 1;
 
     public bool CanParse(IReadOnlyList<StatementWord> words) =>
         words.Any(w => w.Text.Equals("OTP", StringComparison.OrdinalIgnoreCase)) && StatementLayout.HasTableHeader(words);

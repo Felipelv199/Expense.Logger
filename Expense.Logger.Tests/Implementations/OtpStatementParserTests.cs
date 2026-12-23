@@ -20,7 +20,7 @@ public class OtpStatementParserTests
 
         var statement = _parser.Parse(words);
 
-        Assert.Equal("OTP banka", _parser.BankName);
+        Assert.Equal(1, _parser.BankId);
         Assert.Equal("EUR", statement.Currency);
         Assert.Equal(new DateOnly(2026, 11, 1), statement.PeriodStart);
         Assert.Equal(new DateOnly(2026, 11, 30), statement.PeriodEnd);
