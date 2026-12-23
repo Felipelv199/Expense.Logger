@@ -47,11 +47,11 @@ Amounts are signed: expenses are negative, income is positive, and transfers are
 
 `POST /imports/preview` takes a multipart form with `file` (the PDF), `bankId` and `bankAccountId` (an account of that bank), all required. The statement is processed in memory only and nothing is written to disk or the database.
 
-The bank and the account are checked first. The parser is then chosen by the bank's id and only that one is tried. The only supported bank is OTP banka, which must have `BankId` 1. There are no bank endpoints yet, so add the bank to the database and assign it to your accounts, for example:
+The bank and the account are checked first. The parser is then chosen by the bank's id and only that one is tried. The only supported bank is OTP banka, whose id is read from the `BankIds:Otp` setting (see [Running locally](#running-locally)). There are no bank endpoints yet, so add the bank to the database and assign it to your accounts, for example:
 
 ```sql
-INSERT INTO banks (BankId, Name, CreatedAt, UpdatedAt) VALUES (1, 'OTP banka', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6));
-UPDATE bank_accounts SET BankId = 1 WHERE BankAccountId = <id>;
+INSERT INTO banks (Name, CreatedAt, UpdatedAt) VALUES ('OTP banka', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6));
+UPDATE bank_accounts SET BankId = LAST_INSERT_ID() WHERE BankAccountId = <id>;
 ```
 
 The response has the bank, `bankId`, `bankAccountId`, currency, period, opening and closing balance, a `reconciled` flag and the rows. Each row has `date`, signed `amount`, `type` (`Expense`, `Income` or `Transfer`), `name`, a cleaned `description`, the bank's `reference`, `account` (the name of the chosen bank account), `accountDestiny` (always `null` for now), a `status` (`new` or `invalid`) and `issues`.
@@ -90,7 +90,18 @@ dotnet ef database update --project ../Expense.Logger.Data
 
 More on migrations in [DatabaseMigrations.md](DatabaseMigrations.md).
 
-### 3. Run
+### 3. Configure the bank ids
+
+Every bank with a statement parser needs its id from the `banks` table. `appsettings.json` has no value for it, and the API refuses to start without one. Add the bank as shown in [Import preview](#import-preview), then:
+
+```bash
+cd Expense.Logger.Api
+dotnet user-secrets set "BankIds:Otp" <id>
+```
+
+Outside development, set the environment variable `BankIds__Otp`.
+
+### 4. Run
 
 ```bash
 cd expense.logger.client

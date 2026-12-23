@@ -1,6 +1,7 @@
 using Expense.Logger.Api.Filters;
 using Expense.Logger.Business.Implementations;
 using Expense.Logger.Business.Interfaces;
+using Expense.Logger.Business.Options;
 using Expense.Logger.Data.ExpenseLoggerDB;
 using Expense.Logger.Data.ExpenseLoggerDB.Implementations;
 using Expense.Logger.Data.ExpenseLoggerDB.Interfaces;
@@ -18,6 +19,11 @@ builder.Services.AddControllers(options =>
 });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+// No defaults: startup fails unless every bank with a parser has its id configured.
+builder.Services.AddOptions<BankIdOptions>()
+    .Bind(builder.Configuration.GetSection(BankIdOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 builder.Services.AddSingleton<ITransactionsHandler, TransactionHandler>();
 builder.Services.AddSingleton<IImportsHandler, ImportHandler>();
 builder.Services.AddSingleton<IStatementParser, OtpStatementParser>();

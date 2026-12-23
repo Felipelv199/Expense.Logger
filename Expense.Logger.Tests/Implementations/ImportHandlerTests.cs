@@ -10,7 +10,7 @@ namespace Expense.Logger.Tests.Implementations;
 public class ImportHandlerTests
 {
     private readonly ImportHandler _handler = new(
-        new FakeBanksRepository(), new FakeBankAccountsRepository(), new PdfStatementFileReader(), [new OtpStatementParser()]);
+        new FakeBanksRepository(), new FakeBankAccountsRepository(), new PdfStatementFileReader(), [TestParsers.Otp()]);
 
     private Task<StatementPreview> Preview(
         byte[] file,

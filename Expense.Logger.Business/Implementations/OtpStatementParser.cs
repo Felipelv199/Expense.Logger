@@ -2,13 +2,15 @@ using Expense.Logger.Business.Helpers;
 using Expense.Logger.Business.Interfaces;
 using Expense.Logger.Business.Models.Exceptions;
 using Expense.Logger.Business.Models.Import;
+using Expense.Logger.Business.Options;
 using Expense.Logger.Data.PDFReader.Models;
+using Microsoft.Extensions.Options;
 
 namespace Expense.Logger.Business.Implementations;
 
-public class OtpStatementParser : IStatementParser
+public class OtpStatementParser(IOptions<BankIdOptions> bankIds) : IStatementParser
 {
-    public long BankId => 1;
+    public long BankId => bankIds.Value.Otp!.Value;
 
     public bool CanParse(IReadOnlyList<StatementWord> words) =>
         words.Any(w => w.Text.Equals("OTP", StringComparison.OrdinalIgnoreCase)) && StatementLayout.HasTableHeader(words);

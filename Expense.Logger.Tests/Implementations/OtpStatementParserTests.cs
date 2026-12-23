@@ -9,7 +9,7 @@ namespace Expense.Logger.Tests.Implementations;
 
 public class OtpStatementParserTests
 {
-    private readonly OtpStatementParser _parser = new();
+    private readonly OtpStatementParser _parser = TestParsers.Otp();
 
     private static IReadOnlyList<StatementWord> Read(byte[] pdf) => new PdfStatementFileReader().ReadWords(pdf);
 
@@ -20,7 +20,7 @@ public class OtpStatementParserTests
 
         var statement = _parser.Parse(words);
 
-        Assert.Equal(1, _parser.BankId);
+        Assert.Equal(FakeBanksRepository.OtpId, _parser.BankId);
         Assert.Equal("EUR", statement.Currency);
         Assert.Equal(new DateOnly(2026, 11, 1), statement.PeriodStart);
         Assert.Equal(new DateOnly(2026, 11, 30), statement.PeriodEnd);

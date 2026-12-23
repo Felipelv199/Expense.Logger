@@ -1,3 +1,4 @@
+using Expense.Logger.Business.Options;
 using Expense.Logger.Data.ExpenseLoggerDB.Interfaces;
 using Expense.Logger.Tests.Support;
 using Microsoft.AspNetCore.Hosting;
@@ -21,5 +22,7 @@ public class ApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IBanksRepository, FakeBanksRepository>();
             services.RemoveAll<IBankAccountsRepository>();
             services.AddSingleton<IBankAccountsRepository, FakeBankAccountsRepository>();
+            // Overrides whatever the machine running the tests has in its user secrets.
+            services.PostConfigure<BankIdOptions>(options => options.Otp = FakeBanksRepository.OtpId);
         });
 }
