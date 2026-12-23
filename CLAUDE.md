@@ -73,7 +73,7 @@ Three-tier layered architecture across C# projects (plus `Expense.Logger.Tests`,
 
 ## Import preview
 
-`POST /imports/preview` (`ImportsController` -> `ImportHandler`): takes `file`, `bankId` and `bankAccountId`; the account must belong to the bank (`bank_accounts.BankId`, nullable). The `IStatementParser` whose `BankId` equals the bank's id is the only one tried (OTP banka is id 1). PDF read by `Expense.Logger.Data/PDFReader` (PdfPig, words with positions), parsed by that parser (`OtpStatementParser`, layout in `Helpers/StatementLayout`), balance-checked, typed and validated per row. Nothing is persisted. Real statements go in `tests/fixtures/private/` (git-ignored, never commit).
+`POST /imports/preview` (`ImportsController` -> `ImportHandler`): takes `file`, `bankId` and `bankAccountId`; the account must belong to the bank (`bank_accounts.BankId`, nullable). The `IStatementParser` whose `BankId` equals the bank's id is the only one tried (OTP banka is id 1). PDF read by `Expense.Logger.Data/PDFReader` (PdfPig, words with positions), parsed by that parser (`OtpStatementParser`, layout in `Helpers/StatementLayout`), balance-checked, typed and validated per row. Nothing is persisted.
 
 ## Signed amounts
 

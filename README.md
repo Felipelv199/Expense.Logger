@@ -61,8 +61,6 @@ The response has the bank, `bankId`, `bankAccountId`, currency, period, opening 
 - IBANs, card numbers and authorization codes are removed from the output.
 - These return `400` with an error response: an unknown `bankId` or `bankAccountId`; an account of another bank or of none; a bank with no parser; an empty, non-PDF or encrypted file; and a statement that is not from the selected bank.
 
-Real statements are only for local checks: put them in `tests/fixtures/private/` (git-ignored) and run `dotnet test`; the smoke test is skipped when the folder is empty.
-
 ## Running locally
 
 ### Prerequisites
