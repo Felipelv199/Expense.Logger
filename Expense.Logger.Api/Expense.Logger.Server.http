@@ -1,4 +1,10 @@
 @Expense.Logger.Server_HostAddress = http://localhost:5298
+# The ApiKey:Value from your user secrets; do not commit it.
+@ApiKey = <your-api-key>
+
+GET {{Expense.Logger.Server_HostAddress}}/health
+
+###
 
 GET {{Expense.Logger.Server_HostAddress}}/weatherforecast/
 Accept: application/json
@@ -7,12 +13,14 @@ Accept: application/json
 
 GET {{Expense.Logger.Server_HostAddress}}/transactions/
 Accept: application/json
+X-Api-Key: {{ApiKey}}
 
 ###
 
 # Preview an OTP banka statement (nothing is saved). bankId must be the "OTP banka" row in banks,
 # and bankAccountId an account of that bank.
 POST {{Expense.Logger.Server_HostAddress}}/imports/preview
+X-Api-Key: {{ApiKey}}
 Content-Type: multipart/form-data; boundary=----StatementBoundary
 
 ------StatementBoundary

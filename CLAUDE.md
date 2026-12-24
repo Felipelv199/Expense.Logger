@@ -29,6 +29,12 @@ npm run lint     # ESLint
 npm run preview  # Preview production build
 ```
 
+### Docker (repo root)
+
+```powershell
+docker build --platform linux/arm64 -t expense-logger-api .   # API only, publishes with -p:IncludeClient=false
+```
+
 ### Dev Environment
 
 - Backend: `https://localhost:7232` / `http://localhost:5298`
@@ -42,6 +48,7 @@ Three-tier layered architecture across C# projects (plus `Expense.Logger.Tests`,
 ### Expense.Logger.Api (Presentation)
 - **Controllers/** — thin HTTP handlers; delegate to business layer via injected handler interfaces
 - **Filters/HttpResponseExceptionFilter.cs** — global exception filter; converts business exceptions to `ErrorResponse` JSON
+- **Filters/ApiKeyFilter.cs** — global authorization filter; every controller needs the `X-Api-Key` header to match `ApiKey:Value` (no default, startup fails without it; `ApiKey__Value` as an environment variable). Endpoints mapped outside MVC (`/health`) are not covered
 - **Mappers/ExceptionMappers.cs** — maps exception types to HTTP status codes
 - **Program.cs** — DI wiring for all layers
 
@@ -73,7 +80,7 @@ Three-tier layered architecture across C# projects (plus `Expense.Logger.Tests`,
 
 ## Import preview
 
-`POST /imports/preview` (`ImportsController` -> `ImportHandler`): takes `file`, `bankId` and `bankAccountId`; the account must belong to the bank (`bank_accounts.BankId`, nullable). The `IStatementParser` whose `BankId` equals the bank's id is the only one tried. Parser bank ids come from the `BankIds` settings section (`BankIdOptions`), one property per bank, with no default. PDF read by `Expense.Logger.Data/PDFReader` (PdfPig, words with positions), parsed by that parser (`OtpStatementParser`, layout in `Helpers/StatementLayout`), balance-checked, typed and validated per row. Nothing is persisted.
+`POST /imports/preview` (`ImportsController` -> `ImportHandler`): takes `file`, `bankId` and `bankAccountId`; the account must belong to the bank (`bank_accounts.BankId`, nullable). The `IStatementParser` whose `BankId` equals the bank's id is the only one tried. Parser bank ids come from the `BankIds` settings section (`BankIdOptions`), one property per bank, with no default (`BankIds__Otp` as an environment variable). PDF read by `Expense.Logger.Data/PDFReader` (PdfPig, words with positions), parsed by that parser (`OtpStatementParser`, layout in `Helpers/StatementLayout`), balance-checked, typed and validated per row. Nothing is persisted.
 
 ## Signed amounts
 

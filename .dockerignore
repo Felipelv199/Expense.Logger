@@ -1,0 +1,12 @@
+# Only the projects the API needs are sent to the build.
+*
+!Expense.Logger.Api
+!Expense.Logger.Business
+!Expense.Logger.Data
+
+**/bin
+**/obj
+**/*.user
+**/*.Development.json
+**/.env*
+**/*.pdf

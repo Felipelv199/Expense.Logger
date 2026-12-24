@@ -10,8 +10,10 @@ public class BankIdOptions : IValidatableObject
 {
     public const string SectionName = "BankIds";
 
-    [Required]
-    [Range(1, long.MaxValue)]
+    private const string InvalidOtpMessage = "Set BankIds:Otp (environment variable BankIds__Otp) to the id of OTP banka in the banks table.";
+
+    [Required(ErrorMessage = InvalidOtpMessage)]
+    [Range(1, long.MaxValue, ErrorMessage = InvalidOtpMessage)]
     public long? Otp { get; set; }
 
     // Two banks with the same id would send statements to the wrong parser.
