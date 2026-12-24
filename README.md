@@ -24,11 +24,14 @@ Requests flow `Controller → Handler (validation + rules) → Repository → My
 
 ## API
 
+Every endpoint except `/health` needs the API key in the `X-Api-Key` header and returns `401` without it (see [Configure the API key](#4-configure-the-api-key)).
+
 | Method | Route | Description |
 | --- | --- | --- |
 | `POST` | `/transactions` | Create a transaction. Body: `name`, `amount`, `date`, `type` (`Expense`, `Income` or `Transfer`), optional `description` and `categoryId`. The date cannot be in the future and the category must exist. See [Signed amounts](#signed-amounts). |
 | `GET` | `/transactions/{id}` | Get one transaction, including its category and bank account. Returns `404` if it does not exist. |
 | `GET` | `/transactions` | List transactions, paged and filtered. |
+| `GET` | `/health` | Returns `200` while the API is running. It does not check the database. |
 | `POST` | `/imports/preview` | Upload an OTP banka PDF statement (multipart: `file`, `bankId`, `bankAccountId`) and get the parsed rows back. Nothing is saved. See [Import preview](#import-preview). |
 
 Query parameters for `GET /transactions`:
@@ -92,16 +95,27 @@ More on migrations in [DatabaseMigrations.md](DatabaseMigrations.md).
 
 ### 3. Configure the bank ids
 
-Every bank with a statement parser needs its id from the `banks` table. `appsettings.json` has no value for it, and the API refuses to start without one. Add the bank as shown in [Import preview](#import-preview), then:
+Every bank with a statement parser needs its id from the `banks` table. Add the bank as shown in [Import preview](#import-preview), then set its id:
 
 ```bash
 cd Expense.Logger.Api
 dotnet user-secrets set "BankIds:Otp" <id>
 ```
 
-Outside development, set the environment variable `BankIds__Otp`.
+Outside development, set the environment variable `BankIds__Otp`. There is no default, and the API refuses to start without one.
 
-### 4. Run
+### 4. Configure the API key
+
+Choose a random key of at least 32 characters (for example with `openssl rand -hex 32`) and set it:
+
+```bash
+cd Expense.Logger.Api
+dotnet user-secrets set "ApiKey:Value" "<key>"
+```
+
+Outside development, set the environment variable `ApiKey__Value`. Never put the key in `appsettings.json`. There is no default, and the API refuses to start without one.
+
+### 5. Run
 
 ```bash
 cd expense.logger.client
@@ -115,6 +129,34 @@ dotnet run
 
 The API listens on `https://localhost:7232` / `http://localhost:5298`; the client dev server runs on `https://localhost:60193`. In development the OpenAPI document is served at `/openapi/v1.json`.
 
+## Running with Docker
+
+The image contains only the API. Build it from the repository root; `linux/arm64` can also be built on an x64 machine:
+
+```bash
+docker build --platform linux/arm64 -t expense-logger-api .
+```
+
+To run it on an x64 machine, build with `--platform linux/amd64` instead.
+
+All configuration comes from environment variables, and the API refuses to start if one is missing:
+
+| Variable | Value |
+| --- | --- |
+| `ConnectionStrings__ExpenseLoggerDatabase` | MySQL connection string |
+| `BankIds__Otp` | Id of OTP banka in the `banks` table |
+| `ApiKey__Value` | API key, at least 32 characters |
+
+Put them in a file outside the repository, one `NAME=value` per line without quotes, and run:
+
+```bash
+docker run --env-file <path-to-env-file> -p 127.0.0.1:8080:8080 expense-logger-api
+curl http://localhost:8080/health
+```
+
+- The container serves plain HTTP on port 8080 and expects a reverse proxy to handle HTTPS. It trusts `X-Forwarded-*` headers from any sender (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`), so never expose port 8080 publicly; only the proxy should reach it.
+- The container does not run migrations. Apply them to the database first (see [Create the database](#2-create-the-database)).
+
 ## Status and roadmap
 
 Done:
@@ -125,6 +167,7 @@ Done:
 - Validation and consistent error responses
 - EF Core schema and migrations for transactions, categories, bank accounts and banks
 - CI build on GitHub Actions
+- Docker image for the API, protected by an API key
 
 Not done yet:
 
@@ -132,7 +175,7 @@ Not done yet:
 - Endpoints for categories, bank accounts and banks
 - Budgets
 - The React UI
-- Authentication
+- User authentication (the API key is a stopgap)
 
 ## History
 

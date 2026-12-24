@@ -24,7 +24,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Expense.Logger.Business\Expense.Logger.Business.csproj" />
-    <ProjectReference Include="..\expense.logger.client\expense.logger.client.esproj">
+    <!-- Pass -p:IncludeClient=false to build or publish the API without the client. -->
+    <ProjectReference Include="..\expense.logger.client\expense.logger.client.esproj" Condition="'$(IncludeClient)' != 'false'">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
     <ProjectReference Include="..\Expense.Logger.Data\Expense.Logger.Data.csproj" />

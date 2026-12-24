@@ -1,4 +1,5 @@
 using Expense.Logger.Api.Filters;
+using Expense.Logger.Api.Options;
 using Expense.Logger.Business.Implementations;
 using Expense.Logger.Business.Interfaces;
 using Expense.Logger.Business.Options;
@@ -15,10 +16,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers(options =>
 {
+    options.Filters.Add<ApiKeyFilter>();
     options.Filters.Add<HttpResponseExceptionFilter>();
 });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddHealthChecks();
+// No default: startup fails unless the API key is configured.
+builder.Services.AddOptions<ApiKeyOptions>()
+    .Bind(builder.Configuration.GetSection(ApiKeyOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 // No defaults: startup fails unless every bank with a parser has its id configured.
 builder.Services.AddOptions<BankIdOptions>()
     .Bind(builder.Configuration.GetSection(BankIdOptions.SectionName))
@@ -59,6 +67,9 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
+
+// Only reports that the process is up; it does not check the database. Needs no API key.
+app.MapHealthChecks("/health");
 
 app.MapDefaultControllerRoute();
 
