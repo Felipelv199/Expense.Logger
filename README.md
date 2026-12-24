@@ -155,7 +155,52 @@ curl http://localhost:8080/health
 ```
 
 - The container serves plain HTTP on port 8080 and expects a reverse proxy to handle HTTPS. It trusts `X-Forwarded-*` headers from any sender (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`), so never expose port 8080 publicly; only the proxy should reach it.
-- The container does not run migrations. Apply them to the database first (see [Create the database](#2-create-the-database)).
+- The API does not apply migrations when it starts. Run the image once with `--migrate` to apply them and exit:
+
+```bash
+docker run --rm --env-file <path-to-env-file> expense-logger-api --migrate
+```
+
+## Deployment
+
+Every push to `main` runs [build.yml](.github/workflows/build.yml): build and test, push the ARM64 image to GHCR tagged with the commit, then deploy through the `production` environment. The deploy job calls [deploy.sh](deploy/deploy.sh) on the EC2 instance through AWS Systems Manager (SSM), which:
+
+1. Pulls the image.
+2. Applies the migrations. If this fails, the running API is left as it is.
+3. Replaces the API container. The API is down for a few seconds.
+4. Checks `/health`, and starts the previous image again if it fails. The database is not rolled back.
+
+Workflow logs are public, so they only show the deployment status. The full output is in the SSM console, under Run Command.
+
+### One-time setup
+
+**EC2 instance** (ARM64, with Docker, curl and the SSM agent)
+
+- Attach an instance role with the `AmazonSSMManagedInstanceCore` policy.
+- Create `/etc/expense-logger/api.env` with the variables from [Running with Docker](#running-with-docker), owned by root with mode `600`.
+- Install the script. Repeat this when `deploy.sh` changes, because deployments do not update it:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Felipelv199/Expense.Logger/main/deploy/deploy.sh -o /tmp/deploy.sh
+sudo install -D -m 755 /tmp/deploy.sh /opt/expense-logger/deploy.sh
+```
+
+**RDS**: allow port 3306 only from the security group of the instance.
+
+**AWS IAM**
+
+- Add the OIDC provider `token.actions.githubusercontent.com` with audience `sts.amazonaws.com`.
+- Create a role that only `repo:Felipelv199/Expense.Logger:environment:production` can assume, allowed to call `ssm:SendCommand` on the instance and the `AWS-RunShellScript` document, and `ssm:GetCommandInvocation`.
+
+**GitHub**
+
+- Create the `production` environment, limited to `main` and with a required reviewer.
+- Add the secrets `AWS_DEPLOY_ROLE_ARN` and `EC2_INSTANCE_ID`, and the variable `AWS_REGION`.
+- After the first image is pushed, make the GHCR package public so the instance can pull it.
+
+### First deployment
+
+The API needs `BankIds__Otp`, but the bank only exists after the first migration. Before approving the first deployment, run the pushed image once with `--migrate` on the instance, insert the bank as shown in [Import preview](#import-preview), and set its id in `api.env`.
 
 ## Status and roadmap
 
@@ -168,6 +213,7 @@ Done:
 - EF Core schema and migrations for transactions, categories, bank accounts and banks
 - CI build on GitHub Actions
 - Docker image for the API, protected by an API key
+- Deployment workflow for EC2
 
 Not done yet:
 
