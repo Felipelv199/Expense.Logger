@@ -163,10 +163,10 @@ docker run --rm --env-file <path-to-env-file> expense-logger-api --migrate
 
 ## Deployment
 
-Every push to `main` runs [build.yml](.github/workflows/build.yml): build and test, push the ARM64 image to GHCR tagged with the commit, then deploy through the `production` environment. The deploy job calls [deploy.sh](deploy/deploy.sh) on the EC2 instance through AWS Systems Manager (SSM), which:
+Every push to `main` runs [build.yml](.github/workflows/build.yml): build and test, push the x64 image to GHCR tagged with the commit, then deploy through the `production` environment. The deploy job calls [deploy.sh](deploy/deploy.sh) on the EC2 instance through AWS Systems Manager (SSM), which:
 
-1. Pulls the image.
-2. Applies the migrations. If this fails, the running API is left as it is.
+1. Reads the settings from Parameter Store and pulls the image.
+2. Applies the migrations. If this or the previous step fails, the running API is left as it is.
 3. Replaces the API container. The API is down for a few seconds.
 4. Checks `/health`, and starts the previous image again if it fails. The database is not rolled back.
 
@@ -174,10 +174,19 @@ Workflow logs are public, so they only show the deployment status. The full outp
 
 ### One-time setup
 
-**EC2 instance** (ARM64, with Docker, curl and the SSM agent)
+**Parameter Store** (in `us-east-2`, the region set in `deploy.sh`)
 
-- Attach an instance role with the `AmazonSSMManagedInstanceCore` policy.
-- Create `/etc/expense-logger/api.env` with the variables from [Running with Docker](#running-with-docker), owned by root with mode `600`.
+Create one `SecureString` parameter, with the default AWS key, for each variable from [Running with Docker](#running-with-docker):
+
+- `/expense-logger/ConnectionStrings__ExpenseLoggerDatabase`
+- `/expense-logger/BankIds__Otp`: use `1` for a new database (see [First deployment](#first-deployment))
+- `/expense-logger/ApiKey__Value`
+
+A changed value takes effect on the next deployment.
+
+**EC2 instance** (x64, with Docker, curl, the AWS CLI and the SSM agent)
+
+- Attach an instance role with the `AmazonSSMManagedInstanceCore` policy. It also lets the instance read the parameters.
 - Install the script. Repeat this when `deploy.sh` changes, because deployments do not update it:
 
 ```bash
@@ -200,7 +209,7 @@ sudo install -D -m 755 /tmp/deploy.sh /opt/expense-logger/deploy.sh
 
 ### First deployment
 
-The API needs `BankIds__Otp`, but the bank only exists after the first migration. Before approving the first deployment, run the pushed image once with `--migrate` on the instance, insert the bank as shown in [Import preview](#import-preview), and set its id in `api.env`.
+The API needs `BankIds__Otp` to start, but the bank only exists after the first migration. In a new database the first bank gets id `1`, so set the parameter to `1`, approve the deployment, and then insert the bank as shown in [Import preview](#import-preview). If it gets another id, update the parameter and deploy again.
 
 ## Status and roadmap
 
