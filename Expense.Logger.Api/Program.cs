@@ -55,6 +55,15 @@ builder.Services.AddPooledDbContextFactory<ExpenseLoggerDbContext>(options =>
 
 var app = builder.Build();
 
+// Applies pending migrations and exits without starting the server; used by deploy/deploy.sh.
+if (args.Contains("--migrate"))
+{
+    var contextFactory = app.Services.GetRequiredService<IDbContextFactory<ExpenseLoggerDbContext>>();
+    await using var context = await contextFactory.CreateDbContextAsync();
+    await context.Database.MigrateAsync();
+    return;
+}
+
 app.UseDefaultFiles();
 app.MapStaticAssets();
 

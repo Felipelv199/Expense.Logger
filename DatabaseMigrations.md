@@ -22,6 +22,14 @@ cd ./Expense.Logger.Api ; dotnet ef database update --project ..\Expense.Logger.
 
 This command will update your database schema to match the changes defined in your migration files.
 
+The Docker image applies them without the SDK when it is run with `--migrate`. It only needs the connection string, and it exits when it is done:
+
+```bash
+docker run --rm --env-file <path-to-env-file> expense-logger-api --migrate
+```
+
+Deployments do this before replacing the API (see [Deployment](README.md#deployment)). A failed deployment goes back to the previous image but not to the previous schema, so each migration must keep working with the previous version of the API. For example, add a column in one release and drop the old one in a later release.
+
 ## To remove migrations from the database:
 
 You can remove the migration changes from your database using the following command:
